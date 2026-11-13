@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SandboxCoder</title>
+<style>
+  :root { color-scheme: dark; font: 16px system-ui, sans-serif; background: #111827; color: #e5e7eb; }
+  body { max-width: 980px; margin: 2rem auto; padding: 0 1rem; }
+  h1 { margin-bottom: .2rem; } p { color: #9ca3af; }
+  .grid { display: grid; grid-template-columns: minmax(230px, 1fr) minmax(320px, 2fr); gap: 1rem; }
+  section { min-width: 0; background: #1f2937; border: 1px solid #374151; border-radius: .7rem; padding: 1rem; }
+  button, select { font: inherit; font-size: .85rem; background: #374151; color: #fff; border: 1px solid #6b7280; padding: .5rem; border-radius: .35rem; }
+  button { cursor: pointer; } button:disabled { opacity: .5; cursor: default; }
+  select { max-width: 100%; } ul { padding-left: 1.2rem; } li { margin: .35rem 0; }
+  a { color: #93c5fd; } pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+  #tasks { max-height: 60vh; overflow: auto; }
+  #events { max-height: 65vh; overflow: auto; overflow-wrap: anywhere; font-size: .85rem; }
+  .muted { color: #9ca3af; } .controls { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
+  @media(max-width: 700px) { .grid { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<h1>SandboxCoder</h1>
+<p>Choose a repair case. A separate worker picks up queued tasks; this page shows recorded events and results.</p>
+<div class="grid">
+  <section>
+    <h2>New task</h2>
+    <div class="controls"><select id="cases" aria-label="Case"></select><button id="submit">Run case</button></div>
+    <p id="prompt"></p>
+    <h2>Tasks</h2><button id="refresh">Refresh</button><ul id="tasks"></ul>
+  </section>
+  <section>
+    <h2>Selected task</h2><div id="detail" class="muted">Select a task.</div>
+    <div class="controls"><button id="cancel" disabled>Cancel</button><button id="retry" disabled>Retry</button>
+      <a id="patch" hidden>Download patch</a><a id="result" hidden>Download result</a>
+      <a id="trajectory" hidden>Agent trajectory</a><a id="verification" hidden>Verification log</a></div>
+    <h3>Events</h3><ul id="events"></ul>
+  </section>
+</div>
+<script>
+const $ = id => document.getElementById(id);
+let cases = [], selected = null, cursor = 0;
+const terminal = new Set(['succeeded', 'failed', 'cancelled']);
+async function json(url, options) {
+  const response = await fetch(url, options);
+  const value = await response.json();
+  if (!response.ok) throw new Error(value.detail || `HTTP ${response.status}`);
+  return value;
+}
+function showError(error) { $('detail').textContent = String(error.message || error); }
+function renderCase() {
+  const item = cases.find(c => c.id === $('cases').value);
+  $('prompt').textContent = item ? item.prompt : '';
+}
+async function loadCases() {
+  cases = await json('/api/cases');
+  $('cases').replaceChildren();
+  for (const item of cases) {
+    const option = document.createElement('option');
+    option.value = item.id;
+    option.textContent = item.title;
+    $('cases').append(option);
+  }
+  renderCase();
+}
+async function loadTasks() {
+  const tasks = await json('/api/tasks');
+  $('tasks').replaceChildren();
+  for (const task of tasks) {
+    const li = document.createElement('li');
+    const button = document.createElement('button');
+    button.textContent = `${task.case_id} · ${task.status} · ${task.id.slice(0, 8)}`;
+    button.onclick = () => selectTask(task.id);
+    li.append(button); $('tasks').append(li);
+  }
+}
+async function selectTask(id) {
+  selected = id; cursor = 0; $('events').replaceChildren();
+  await poll();
+}
+async function poll() {
+  if (!selected) return;
+  const id = selected;
+  const task = await json(`/api/tasks/${id}`);
+  if (selected !== id) return;
+  $('detail').textContent = `${task.case_id} · ${task.status}` +
+    (task.error ? ` · ${task.error}` : '') +
+    (task.cleanup_status !== 'clean' ? ` · cleanup: ${task.cleanup_status}` : '');
+  $('cancel').disabled = terminal.has(task.status);
+  $('retry').disabled = !terminal.has(task.status);
+  for (const [name, element, available] of [
+    ['patch.diff', $('patch'), Boolean(task.result?.verification)],
+    ['result.json', $('result'), terminal.has(task.status)],
+    ['trajectory.json', $('trajectory'), Boolean(task.result?.agent)],
+    ['verification.txt', $('verification'), Boolean(task.result?.verification)]]) {
+    element.href = `/api/tasks/${id}/artifacts/${name}`;
+    element.hidden = !available;
+  }
+  const events = await json(`/api/tasks/${id}/events?after=${cursor}`);
+  if (selected !== id) return;
+  for (const event of events) {
+    cursor = event.id;
+    const li = document.createElement('li');
+    li.textContent = `${new Date(event.created_at * 1000).toLocaleTimeString()} · ${event.kind} · ${JSON.stringify(event.payload)}`;
+    $('events').append(li);
+  }
+}
+$('cases').onchange = renderCase;
+$('submit').onclick = async () => {
+  try { const task = await json('/api/tasks', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({case_id:$('cases').value})});
+    await loadTasks(); await selectTask(task.id); } catch (error) { showError(error); }
+};
+$('refresh').onclick = () => loadTasks().catch(showError);
+$('cancel').onclick = async () => { try { await json(`/api/tasks/${selected}/cancel`, {method:'POST'}); await poll(); await loadTasks(); } catch (error) { showError(error); } };
+$('retry').onclick = async () => { try { const task = await json(`/api/tasks/${selected}/retry`, {method:'POST'}); await loadTasks(); await selectTask(task.id); } catch (error) { showError(error); } };
+Promise.all([loadCases(), loadTasks()]).catch(showError);
+setInterval(() => { poll().catch(showError); loadTasks().catch(showError); }, 2000);
+</script>
+</body>
+</html>

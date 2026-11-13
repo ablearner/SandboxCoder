@@ -1,0 +1,11 @@
+{
+  "mode": "cancel",
+  "task_id": "ed62b706-b396-46ba-a3df-5c11fd8e4d4a",
+  "status": "cancelled",
+  "cleanup_status": "clean",
+  "prior_real_calls": 1,
+  "cancel_seconds": 0.249,
+  "passed": true,
+  "utc_time": "2026-11-13T18:14:04.573965+00:00",
+  "seconds": 2.412
+}

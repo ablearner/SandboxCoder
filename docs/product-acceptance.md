@@ -58,3 +58,9 @@ Playwright 操作真实 API，覆盖项目创建、ZIP 导入（凭据文件被�
 ## 证据边界
 
 这是单机本地对话编码产品，不是公网多租户服务，也没有宣称达到 Claude Code/Codex 的全部能力。通用项目测试由用户或 Agent 提供，可被修改；通过只说明验证命令成功，不等价于外部隐藏评测正确性。模型输出只通过最终文件/实际工具和测试结果佐证。旧固定评测的 10/10 成绩单独保留在 [acceptance.md](acceptance.md)。
+
+## 原目录交付验证
+
+已快进合并至 `/home/myc/SandboxCoder` 的 `feat/initial-platform` 分支并启动 API/Worker，入口 `http://127.0.0.1:58100`。升级前备份数据库，升级后逐字段核对原有 **24 条任务记录保持不变**，10 个评测样例仍可访问。
+
+原目录新建“示例 · 松果统计器”项目，再经真实 CLI/模型完成 README 修改：6 次 API 调用，只改 README，6 个项目测试及独立验证全部通过，结束后本安装拥有的沙箱数为 0。原端口的桌面/移动端工作台浏览器检查通过。证据：[integration.json](evidence/product/integration.json)。

@@ -67,7 +67,7 @@ async function loadCases() {
 async function loadTasks() {
   const tasks = await json('/api/tasks');
   $('tasks').replaceChildren();
-  for (const task of tasks) {
+  for (const task of tasks.filter(item => !item.kind || item.kind === 'catalog')) {
     const li = document.createElement('li');
     const button = document.createElement('button');
     button.textContent = `${task.case_id} · ${task.status} · ${task.id.slice(0, 8)}`;

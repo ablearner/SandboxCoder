@@ -10,7 +10,7 @@ const { chromium } = require('playwright');
     const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
     const errors = [];
     page.on('pageerror', error => errors.push(error.message));
-    await page.goto(process.env.SANDBOXCODER_URL || 'http://127.0.0.1:58100');
+    await page.goto(process.env.SANDBOXCODER_URL || 'http://127.0.0.1:58100/benchmarks');
     await page.waitForFunction(() => document.querySelectorAll('#cases option').length === 10);
     const submitted = process.argv.includes('--run-case');
     if (submitted) {

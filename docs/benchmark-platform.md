@@ -46,7 +46,7 @@ uv run --locked sandboxcoder serve --port 58100
 uv run --locked sandboxcoder worker
 ```
 
-打开 <http://127.0.0.1:58100>，选择样例并点击 **Run case**。远程机器可用 SSH 本地端口转发访问；应用没有身份认证，不应直接暴露到公网。
+打开 <http://127.0.0.1:58100/benchmarks>，选择样例并点击 **Run case**。远程机器可用 SSH 本地端口转发访问；应用没有身份认证，不应直接暴露到公网。
 
 使用 Ctrl+C 停止。Worker 收到 SIGTERM/SIGINT 后停止当前任务并清理容器；强制终止时在下一次 Worker 启动时回收。服务重启保留 `.data` 即可保留任务；不要在 Worker 运行期间删除该目录，否则会丢失安装标识和清理依据。
 

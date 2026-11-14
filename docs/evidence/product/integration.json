@@ -1,0 +1,23 @@
+{
+  "legacy_tasks_preserved": 24,
+  "health": true,
+  "catalog_cases": 10,
+  "demo_project_id": "767258d1-2af4-4c81-a44d-f762ad78c76a",
+  "demo_session_id": "fe9d2b81-0862-4804-83c7-103bcf5ff8ab",
+  "passed": true,
+  "delivery_task_id": "fa2df922-4681-4181-b511-507d65d06b15",
+  "verification": {
+    "output": "test_blank_lines_are_not_counted (test_textstats.TestSummarize.test_blank_lines_are_not_counted) ... ok\ntest_empty_string (test_textstats.TestSummarize.test_empty_string) ... ok\ntest_multiline_text (test_textstats.TestSummarize.test_multiline_text) ... ok\ntest_non_string_raises (test_textstats.TestSummarize.test_non_string_raises) ... ok\ntest_normal_text (test_textstats.TestSummarize.test_normal_text) ... ok\ntest_whitespace_only (test_textstats.TestSummarize.test_whitespace_only) ... ok\n\n----------------------------------------------------------------------\nRan 6 tests in 0.000s\n\nOK\n",
+    "returncode": 0,
+    "truncated": false,
+    "seconds": 0.236,
+    "status": "passed"
+  },
+  "api_calls": 6,
+  "changed_files": [
+    "README.md"
+  ],
+  "owned_containers_after": 0,
+  "image_id": "sha256:ddee40f5b5eeab82e70c5f6c6cb1d80fc9c21e002d8acc12bd07ca679fa3df64",
+  "key_configured": true
+}

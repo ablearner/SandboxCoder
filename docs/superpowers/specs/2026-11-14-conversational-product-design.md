@@ -13,7 +13,7 @@ conversations and send arbitrary natural-language requests; subsequent turns sha
 conversation history and the latest project files. Agent can explore, search, edit, create,
 delete files, run commands and answer questions. Plan mode permits only inspection tools.
 Code mode authorizes edits and commands inside the sandbox. No tool executes project code
-on the host. Import does not grant access to sibling host files or copy credentials.
+on the host. Import does not grant access to sibling host files and filters conventional credential filenames.
 
 The workbench presents projects/sessions, transcript, live tool events, file tree/editor,
 revision history, diff, test outcome, cancel, retry/continue and ZIP/patch downloads. User
@@ -54,8 +54,8 @@ turn means the execution completed, not a proof the software is correct: tests a
 separately as passed/failed/not_configured. Test failure preserves the revision for follow-up
 repair. Arbitrary user project tests are not trusted hidden oracles like benchmark tests.
 
-Reuse RemoteModel HTTP cancellation/budgets and mini DefaultAgent, with chat-specific JSON
-tools and final-answer protocol. Expose list_files/read_file/search/write_file/edit_file/
+Reuse RemoteModel HTTP cancellation/budgets and mini DefaultAgent, with declared native function
+tools and a finish(answer) protocol. Expose list_files/read_file/search/write_file/edit_file/
 delete_file/shell; tool errors become observations for repair. Mode is enforced by the
 environment, not only a prompt. Agent-visible status messages and tool events feed SSE;
 no hidden chain-of-thought logging. Full transcript/trajectory stay durable. Context is

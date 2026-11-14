@@ -1,0 +1,31 @@
+{
+  "passed": true,
+  "date": "2026-11-14",
+  "server": "http://127.0.0.1:58102",
+  "browser": "Playwright Chromium",
+  "actual_api": true,
+  "real_plan_task_id": "1b4e8e99-9271-4373-b56a-beb95ddabcd4",
+  "real_plan_status": "succeeded",
+  "real_plan_api_calls": 11,
+  "checks": [
+    "create project",
+    "ZIP import excludes .env",
+    "new/save file",
+    "reload persistence",
+    "configure verification",
+    "restore revision",
+    "create/resume session",
+    "export ZIP",
+    "Ctrl+Enter real Plan turn succeeds",
+    "tool events and trace",
+    "actual successful task diff and verification",
+    "desktop/mobile layout no horizontal overflow",
+    "dirty project navigation cancelled",
+    "dirty new-file cancelled",
+    "same-file click preserves draft",
+    "beforeunload protection",
+    "late PUT response cannot replace new project/session",
+    "active task retains Stop and input lock when inspecting history"
+  ],
+  "page_errors": []
+}

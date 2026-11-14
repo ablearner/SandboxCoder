@@ -1,0 +1,611 @@
+{
+  "passed": true,
+  "kind": "real_provider_http_docker",
+  "project_id": "089e623b-3a02-4c93-8008-0367855416e8",
+  "session_id": "803fbaad-97e4-47f2-b4e5-94f8c8093170",
+  "started_at": 1794628335.610438,
+  "completed_at": 1794628405.3733432,
+  "turns": [
+    {
+      "task_id": "1b53a208-7de3-4582-971a-28130e2f1208",
+      "mode": "code",
+      "status": "succeeded",
+      "cleanup_status": "clean",
+      "revision": 1,
+      "changes": [
+        {
+          "path": "README.md",
+          "status": "added",
+          "additions": 61,
+          "deletions": 0
+        },
+        {
+          "path": "cli.py",
+          "status": "added",
+          "additions": 27,
+          "deletions": 0
+        },
+        {
+          "path": "tests/test_textstats.py",
+          "status": "added",
+          "additions": 40,
+          "deletions": 0
+        },
+        {
+          "path": "textstats.py",
+          "status": "added",
+          "additions": 23,
+          "deletions": 0
+        }
+      ],
+      "verification": {
+        "output": "test_empty_string (test_textstats.TestSummarize.test_empty_string) ... ok\ntest_multiline_text (test_textstats.TestSummarize.test_multiline_text) ... ok\ntest_non_string_raises (test_textstats.TestSummarize.test_non_string_raises) ... ok\ntest_normal_text (test_textstats.TestSummarize.test_normal_text) ... ok\ntest_whitespace_only (test_textstats.TestSummarize.test_whitespace_only) ... ok\n\n----------------------------------------------------------------------\nRan 5 tests in 0.000s\n\nOK\n",
+        "returncode": 0,
+        "truncated": false,
+        "seconds": 0.219,
+        "status": "passed"
+      },
+      "api_calls": 10,
+      "total_tokens": 25107,
+      "provider_calls": [
+        {
+          "model": "deepseek-flash",
+          "host": "api.deepseek.com",
+          "status": 200,
+          "usage": {
+            "prompt_tokens": 1304,
+            "completion_tokens": 48,
+            "total_tokens": 1352,
+            "prompt_tokens_details": {
+              "cached_tokens": 1152
+            },
+            "prompt_cache_hit_tokens": 1152,
+            "prompt_cache_miss_tokens": 152
+          },
+          "seconds": 1.119
+        },
+        {
+          "model": "deepseek-flash",
+          "host": "api.deepseek.com",
+          "status": 200,
+          "usage": {
+            "prompt_tokens": 1338,
+            "completion_tokens": 363,
+            "total_tokens": 1701,
+            "prompt_tokens_details": {
+              "cached_tokens": 1152
+            },
+            "prompt_cache_hit_tokens": 1152,
+            "prompt_cache_miss_tokens": 186
+          },
+          "seconds": 1.9
+        },
+        {
+          "model": "deepseek-flash",
+          "host": "api.deepseek.com",
+          "status": 200,
+          "usage": {
+            "prompt_tokens": 1405,
+            "completion_tokens": 208,
+            "total_tokens": 1613,
+            "prompt_tokens_details": {
+              "cached_tokens": 1152
+            },
+            "prompt_cache_hit_tokens": 1152,
+            "prompt_cache_miss_tokens": 253
+          },
+          "seconds": 1.639
+        },
+        {
+          "model": "deepseek-flash",
+          "host": "api.deepseek.com",
+          "status": 200,
+          "usage": {
+            "prompt_tokens": 1646,
+            "completion_tokens": 228,
+            "total_tokens": 1874,
+            "prompt_tokens_details": {
+              "cached_tokens": 1280
+            },
+            "prompt_cache_hit_tokens": 1280,
+            "prompt_cache_miss_tokens": 366
+          },
+          "seconds": 1.271
+        },
+        {
+          "model": "deepseek-flash",
+          "host": "api.deepseek.com",
+          "status": 200,
+          "usage": {
+            "prompt_tokens": 1908,
+            "completion_tokens": 367,
+            "total_tokens": 2275,
+            "prompt_tokens_details": {
+              "cached_tokens": 1536
+            },
+            "prompt_cache_hit_tokens": 1536,
+            "prompt_cache_miss_tokens": 372
+          },
+          "seconds": 1.832
+        },
+        {
+          "model": "deepseek-flash",
+          "host": "api.deepseek.com",
+          "status": 200,
+          "usage": {
+            "prompt_tokens": 2347,
+            "completion_tokens": 438,
+            "total_tokens": 2785,
+            "prompt_tokens_details": {
+              "cached_tokens": 1792
+            },
+            "prompt_cache_hit_tokens": 1792,
+            "prompt_cache_miss_tokens": 555
+          },
+          "seconds": 2.249
+        },
+        {
+          "model": "deepseek-flash",
+          "host": "api.deepseek.com",
+          "status": 200,
+          "usage": {
+            "prompt_tokens": 2847,
+            "completion_tokens": 87,
+            "total_tokens": 2934,
+            "prompt_tokens_details": {
+              "cached_tokens": 2304
+            },
+            "prompt_cache_hit_tokens": 2304,
+            "prompt_cache_miss_tokens": 543
+          },
+          "seconds": 0.805
+        },
+        {
+          "model": "deepseek-flash",
+          "host": "api.deepseek.com",
+          "status": 200,
+          "usage": {
+            "prompt_tokens": 3195,
+            "completion_tokens": 107,
+            "total_tokens": 3302,
+            "prompt_tokens_details": {
+              "cached_tokens": 2816
+            },
+            "prompt_cache_hit_tokens": 2816,
+            "prompt_cache_miss_tokens": 379
+          },
+          "seconds": 1.154
+        },
+        {
+          "model": "deepseek-flash",
+          "host": "api.deepseek.com",
+          "status": 200,
+          "usage": {
+            "prompt_tokens": 3291,
+            "completion_tokens": 67,
+            "total_tokens": 3358,
+            "prompt_tokens_details": {
+              "cached_tokens": 3072
+            },
+            "prompt_cache_hit_tokens": 3072,
+            "prompt_cache_miss_tokens": 219
+          },
+          "seconds": 0.83
+        },
+        {
+          "model": "deepseek-flash",
+          "host": "api.deepseek.com",
+          "status": 200,
+          "usage": {
+            "prompt_tokens": 3482,
+            "completion_tokens": 431,
+            "total_tokens": 3913,
+            "prompt_tokens_details": {
+              "cached_tokens": 3200
+            },
+            "prompt_cache_hit_tokens": 3200,
+            "prompt_cache_miss_tokens": 282
+          },
+          "seconds": 2.745
+        }
+      ],
+      "seconds": 19.291
+    },
+    {
+      "task_id": "1742c483-52b1-4d22-bc09-24c9292926c3",
+      "mode": "code",
+      "status": "succeeded",
+      "cleanup_status": "clean",
+      "revision": 2,
+      "changes": [
+        {
+          "path": "README.md",
+          "status": "modified",
+          "additions": 6,
+          "deletions": 2
+        },
+        {
+          "path": "tests/test_textstats.py",
+          "status": "modified",
+          "additions": 18,
+          "deletions": 2
+        },
+        {
+          "path": "textstats.py",
+          "status": "modified",
+          "additions": 4,
+          "deletions": 1
+        }
+      ],
+      "verification": {
+        "output": "test_blank_lines_are_not_counted (test_textstats.TestSummarize.test_blank_lines_are_not_counted) ... ok\ntest_empty_string (test_textstats.TestSummarize.test_empty_string) ... ok\ntest_multiline_text (test_textstats.TestSummarize.test_multiline_text) ... ok\ntest_non_string_raises (test_textstats.TestSummarize.test_non_string_raises) ... ok\ntest_normal_text (test_textstats.TestSummarize.test_normal_text) ... ok\ntest_whitespace_only (test_textstats.TestSummarize.test_whitespace_only) ... ok\n\n----------------------------------------------------------------------\nRan 6 tests in 0.000s\n\nOK\n",
+        "returncode": 0,
+        "truncated": false,
+        "seconds": 0.263,
+        "status": "passed"
+      },
+      "api_calls": 12,
+      "total_tokens": 46568,
+      "provider_calls": [
+        {
+          "model": "deepseek-flash",
+          "host": "api.deepseek.com",
+          "status": 200,
+          "usage": {
+            "prompt_tokens": 1840,
+            "completion_tokens": 198,
+            "total_tokens": 2038,
+            "prompt_tokens_details": {
+              "cached_tokens": 1152
+            },
+            "prompt_cache_hit_tokens": 1152,
+            "prompt_cache_miss_tokens": 688
+          },
+          "seconds": 1.119
+        },
+        {
+          "model": "deepseek-flash",
+          "host": "api.deepseek.com",
+          "status": 200,
+          "usage": {
+            "prompt_tokens": 1908,
+            "completion_tokens": 53,
+            "total_tokens": 1961,
+            "prompt_tokens_details": {
+              "cached_tokens": 1664
+            },
+            "prompt_cache_hit_tokens": 1664,
+            "prompt_cache_miss_tokens": 244
+          },
+          "seconds": 0.823
+        },
+        {
+          "model": "deepseek-flash",
+          "host": "api.deepseek.com",
+          "status": 200,
+          "usage": {
+            "prompt_tokens": 2183,
+            "completion_tokens": 54,
+            "total_tokens": 2237,
+            "prompt_tokens_details": {
+              "cached_tokens": 1792
+            },
+            "prompt_cache_hit_tokens": 1792,
+            "prompt_cache_miss_tokens": 391
+          },
+          "seconds": 0.917
+        },
+        {
+          "model": "deepseek-flash",
+          "host": "api.deepseek.com",
+          "status": 200,
+          "usage": {
+            "prompt_tokens": 2695,
+            "completion_tokens": 51,
+            "total_tokens": 2746,
+            "prompt_tokens_details": {
+              "cached_tokens": 2176
+            },
+            "prompt_cache_hit_tokens": 2176,
+            "prompt_cache_miss_tokens": 519
+          },
+          "seconds": 1.442
+        },
+        {
+          "model": "deepseek-flash",
+          "host": "api.deepseek.com",
+          "status": 200,
+          "usage": {
+            "prompt_tokens": 3321,
+            "completion_tokens": 249,
+            "total_tokens": 3570,
+            "prompt_tokens_details": {
+              "cached_tokens": 2688
+            },
+            "prompt_cache_hit_tokens": 2688,
+            "prompt_cache_miss_tokens": 633
+          },
+          "seconds": 1.67
+        },
+        {
+          "model": "deepseek-flash",
+          "host": "api.deepseek.com",
+          "status": 200,
+          "usage": {
+            "prompt_tokens": 3590,
+            "completion_tokens": 498,
+            "total_tokens": 4088,
+            "prompt_tokens_details": {
+              "cached_tokens": 3200
+            },
+            "prompt_cache_hit_tokens": 3200,
+            "prompt_cache_miss_tokens": 390
+          },
+          "seconds": 2.252
+        },
+        {
+          "model": "deepseek-flash",
+          "host": "api.deepseek.com",
+          "status": 200,
+          "usage": {
+            "prompt_tokens": 4196,
+            "completion_tokens": 66,
+            "total_tokens": 4262,
+            "prompt_tokens_details": {
+              "cached_tokens": 3584
+            },
+            "prompt_cache_hit_tokens": 3584,
+            "prompt_cache_miss_tokens": 612
+          },
+          "seconds": 0.925
+        },
+        {
+          "model": "deepseek-flash",
+          "host": "api.deepseek.com",
+          "status": 200,
+          "usage": {
+            "prompt_tokens": 4416,
+            "completion_tokens": 339,
+            "total_tokens": 4755,
+            "prompt_tokens_details": {
+              "cached_tokens": 4096
+            },
+            "prompt_cache_hit_tokens": 4096,
+            "prompt_cache_miss_tokens": 320
+          },
+          "seconds": 1.806
+        },
+        {
+          "model": "deepseek-flash",
+          "host": "api.deepseek.com",
+          "status": 200,
+          "usage": {
+            "prompt_tokens": 4787,
+            "completion_tokens": 93,
+            "total_tokens": 4880,
+            "prompt_tokens_details": {
+              "cached_tokens": 4352
+            },
+            "prompt_cache_hit_tokens": 4352,
+            "prompt_cache_miss_tokens": 435
+          },
+          "seconds": 1.154
+        },
+        {
+          "model": "deepseek-flash",
+          "host": "api.deepseek.com",
+          "status": 200,
+          "usage": {
+            "prompt_tokens": 4968,
+            "completion_tokens": 161,
+            "total_tokens": 5129,
+            "prompt_tokens_details": {
+              "cached_tokens": 4736
+            },
+            "prompt_cache_hit_tokens": 4736,
+            "prompt_cache_miss_tokens": 232
+          },
+          "seconds": 1.566
+        },
+        {
+          "model": "deepseek-flash",
+          "host": "api.deepseek.com",
+          "status": 200,
+          "usage": {
+            "prompt_tokens": 5124,
+            "completion_tokens": 72,
+            "total_tokens": 5196,
+            "prompt_tokens_details": {
+              "cached_tokens": 4864
+            },
+            "prompt_cache_hit_tokens": 4864,
+            "prompt_cache_miss_tokens": 260
+          },
+          "seconds": 1.031
+        },
+        {
+          "model": "deepseek-flash",
+          "host": "api.deepseek.com",
+          "status": 200,
+          "usage": {
+            "prompt_tokens": 5217,
+            "completion_tokens": 489,
+            "total_tokens": 5706,
+            "prompt_tokens_details": {
+              "cached_tokens": 4864
+            },
+            "prompt_cache_hit_tokens": 4864,
+            "prompt_cache_miss_tokens": 353
+          },
+          "seconds": 2.643
+        }
+      ],
+      "seconds": 21.874
+    },
+    {
+      "task_id": "936dd7cd-e6a1-4b0f-82e1-3cbca9a8db41",
+      "mode": "plan",
+      "status": "succeeded",
+      "cleanup_status": "clean",
+      "revision": 2,
+      "changes": [],
+      "verification": {
+        "status": "not_run",
+        "output": ""
+      },
+      "api_calls": 8,
+      "total_tokens": 28567,
+      "provider_calls": [
+        {
+          "model": "deepseek-flash",
+          "host": "api.deepseek.com",
+          "status": 200,
+          "usage": {
+            "prompt_tokens": 2400,
+            "completion_tokens": 198,
+            "total_tokens": 2598,
+            "prompt_tokens_details": {
+              "cached_tokens": 1152
+            },
+            "prompt_cache_hit_tokens": 1152,
+            "prompt_cache_miss_tokens": 1248
+          },
+          "seconds": 1.207
+        },
+        {
+          "model": "deepseek-flash",
+          "host": "api.deepseek.com",
+          "status": 200,
+          "usage": {
+            "prompt_tokens": 2468,
+            "completion_tokens": 198,
+            "total_tokens": 2666,
+            "prompt_tokens_details": {
+              "cached_tokens": 2304
+            },
+            "prompt_cache_hit_tokens": 2304,
+            "prompt_cache_miss_tokens": 164
+          },
+          "seconds": 1.242
+        },
+        {
+          "model": "deepseek-flash",
+          "host": "api.deepseek.com",
+          "status": 200,
+          "usage": {
+            "prompt_tokens": 2535,
+            "completion_tokens": 53,
+            "total_tokens": 2588,
+            "prompt_tokens_details": {
+              "cached_tokens": 2304
+            },
+            "prompt_cache_hit_tokens": 2304,
+            "prompt_cache_miss_tokens": 231
+          },
+          "seconds": 1.405
+        },
+        {
+          "model": "deepseek-flash",
+          "host": "api.deepseek.com",
+          "status": 200,
+          "usage": {
+            "prompt_tokens": 2856,
+            "completion_tokens": 52,
+            "total_tokens": 2908,
+            "prompt_tokens_details": {
+              "cached_tokens": 2432
+            },
+            "prompt_cache_hit_tokens": 2432,
+            "prompt_cache_miss_tokens": 424
+          },
+          "seconds": 1.666
+        },
+        {
+          "model": "deepseek-flash",
+          "host": "api.deepseek.com",
+          "status": 200,
+          "usage": {
+            "prompt_tokens": 3162,
+            "completion_tokens": 54,
+            "total_tokens": 3216,
+            "prompt_tokens_details": {
+              "cached_tokens": 2816
+            },
+            "prompt_cache_hit_tokens": 2816,
+            "prompt_cache_miss_tokens": 346
+          },
+          "seconds": 1.14
+        },
+        {
+          "model": "deepseek-flash",
+          "host": "api.deepseek.com",
+          "status": 200,
+          "usage": {
+            "prompt_tokens": 3869,
+            "completion_tokens": 51,
+            "total_tokens": 3920,
+            "prompt_tokens_details": {
+              "cached_tokens": 3072
+            },
+            "prompt_cache_hit_tokens": 3072,
+            "prompt_cache_miss_tokens": 797
+          },
+          "seconds": 0.98
+        },
+        {
+          "model": "deepseek-flash",
+          "host": "api.deepseek.com",
+          "status": 200,
+          "usage": {
+            "prompt_tokens": 4588,
+            "completion_tokens": 50,
+            "total_tokens": 4638,
+            "prompt_tokens_details": {
+              "cached_tokens": 3840
+            },
+            "prompt_cache_hit_tokens": 3840,
+            "prompt_cache_miss_tokens": 748
+          },
+          "seconds": 1.353
+        },
+        {
+          "model": "deepseek-flash",
+          "host": "api.deepseek.com",
+          "status": 200,
+          "usage": {
+            "prompt_tokens": 4642,
+            "completion_tokens": 1391,
+            "total_tokens": 6033,
+            "prompt_tokens_details": {
+              "cached_tokens": 4480
+            },
+            "prompt_cache_hit_tokens": 4480,
+            "prompt_cache_miss_tokens": 162
+          },
+          "seconds": 7.668
+        }
+      ],
+      "seconds": 18.526
+    }
+  ],
+  "cancel": {
+    "id": "8ac4f7d8-e349-4695-a1f7-bc20a847acfb",
+    "status": "cancelled",
+    "cleanup_status": "clean",
+    "error": "cancelled",
+    "base_revision": 2,
+    "workspace_revision": 2,
+    "wrote_before_cancel": true
+  },
+  "plan_read_file_success": true,
+  "restart_cli": {
+    "task_id": "bf014ef2-4edc-49d2-96cd-6fc481456dfe",
+    "status": "succeeded",
+    "mode": "plan",
+    "revision": 2,
+    "api_calls": 3,
+    "correct_project_name": true,
+    "correct_field": true,
+    "cleanup_status": "clean"
+  }
+}

@@ -38,12 +38,12 @@ Interfaces:
 `put_tree(sandbox, files)`; `export_tree(sandbox)->files`.
 `Sandbox.run(command, timeout=None, output_limit=None, on_output=None)` retains defaults.
 
-- [ ] Write tests: traversal/symlink/secret exclusions, ZIP size and duplicate entry guards,
+- [x] Write tests: traversal/symlink/secret exclusions, ZIP size and duplicate entry guards,
   multi-file add/delete/no-final-newline patch application, actual Docker nested tree roundtrip.
-- [ ] Confirm missing-feature failures with `.venv/bin/pytest tests/test_workspace.py -q`.
-- [ ] Implement path policy and bounded codecs; transfer through fixed exec scripts without
+- [x] Confirm missing-feature failures with `.venv/bin/pytest tests/test_workspace.py -q`.
+- [x] Implement path policy and bounded codecs; transfer through fixed exec scripts without
   host mounts or archive extraction. Snapshot read does not import candidate code.
-- [ ] Build image including Python, Git, Node/npm and rg; run Docker transfer tests.
+- [x] Build image including Python, Git, Node.js and rg; run Docker transfer tests.
 
 ## T2: Durable project/session contracts and HTTP API (delegated)
 
@@ -51,46 +51,53 @@ Files: chat_store.py, chat_api.py, tests/test_chat_store.py, tests/test_chat_api
 Detailed exact method and route contract is in .work/chat-store-brief.md. Root integrates
 router and common body limits into api.py; implementer does not edit existing Store/API.
 
-- [ ] Write failing tests for migration, transactions, continuity, idempotency, conflict,
+- [x] Write failing tests for migration, transactions, continuity, idempotency, conflict,
   recovery, queued cancel, file edits/restore/export and HTTP validation.
-- [ ] Implement ChatStore(Store) and APIRouter. Transactionally migrate legacy task columns.
-- [ ] Validate with targeted pytest and Ruff; provide report and independent review.
+- [x] Implement ChatStore(Store) and APIRouter. Transactionally migrate legacy task columns.
+- [x] Validate with targeted pytest and Ruff; provide report and independent review.
 
 ## T3: Conversational agent and Worker integration (root)
 
 Files: chat_agent.py, chat_worker.py, worker.py, config.py; tests/test_chat_agent.py,
 tests/test_chat_worker.py. Consume T1/T2 interfaces.
 
-- [ ] Test structured tool protocol with actual mini DefaultAgent + mock HTTP, mode enforcement,
+- [x] Test structured tool protocol with actual mini DefaultAgent + mock HTTP, mode enforcement,
   durable two-turn workspace/history continuity and cancellation rollback in real Docker.
-- [ ] Implement tools, context construction and final reply. Defaults: 40 chat steps,
-  60,000 cumulative usage tokens and 600s task deadline (configurable); commands remain20s.
-- [ ] Worker claims via ChatStore, dispatches legacy catalog to existing path and chat to new
+- [x] Implement tools, context construction and final reply. Defaults: 40 chat steps,
+  150,000 cumulative usage tokens and 600s task deadline (configurable); commands remain20s.
+- [x] Worker claims via ChatStore, dispatches legacy catalog to existing path and chat to new
   runner; commit only after cleanup, record verification separately. Reconcile cancelled and
   interrupted turns/messages on startup, preserving revisions.
-- [ ] SSE event route supports cursor/Last-Event-ID and closes after terminal events delivered.
+- [x] SSE event route supports cursor/Last-Event-ID and closes after terminal events delivered.
 
 ## T4: Product workbench and CLI (UI delegated after T2, CLI root)
 
 Files: static/workbench.html/js/css; api.py; cli.py; scripts/chat-browser-smoke.cjs;
 tests/test_chat_cli.py. UI API contract is the T2 router.
 
-- [ ] Web: project/session navigation, empty/ZIP import, transcript/composer, plan/code mode,
+- [x] Web: project/session navigation, empty/ZIP import, transcript/composer, plan/code mode,
   live tool activity, stop/retry, files/editor, patch/history/restore/export, status/errors.
-- [ ] CLI: `project import PATH --name NAME`, `projects`, `chat --project ID [--session ID]
-  [--message TEXT] [--mode plan|code]`, `project export ID DEST` (no overwrite by default).
-- [ ] Test CLI parsing and client behavior, browser full workflow and responsive layout.
+- [x] CLI: `import PATH --name NAME`, `projects`, `chat --project ID [--session ID]
+  [--message TEXT] [--mode plan|code]`, `export ID DEST` (no overwrite by default).
+- [x] Test CLI parsing and client behavior, browser full workflow and responsive layout.
 
 ## T5: Acceptance, review, delivery (root + independent reviewer)
 
-- [ ] Full Docker-enabled old and new tests, fresh lint and build verification.
-- [ ] Real multi-turn DeepSeek acceptance over HTTP, plan mode, project verification and
+- [x] Full Docker-enabled old and new tests, fresh lint and build verification.
+- [x] Real multi-turn DeepSeek acceptance over HTTP, plan mode, project verification and
   cancellation; CLI and browser actually operate the final app (new isolated data directory).
-- [ ] Independent review of concurrency, migration, workspace boundary, agent protocol and UX.
-- [ ] Fix findings with targeted regressions; record actual outcomes and known product limits.
-- [ ] Update README, architecture/interview docs, acceptance evidence; scan staged files for
+- [x] Independent review of concurrency, migration, workspace boundary, agent protocol and UX.
+- [x] Fix findings with targeted regressions; record actual outcomes and known product limits.
+- [x] Update README, architecture/interview docs, acceptance evidence; scan staged files for
   actual Key; commit and fast-forward integrate into /home/myc/SandboxCoder; restart app there.
 
 ## Progress ledger
 
-Initial design and interfaces recorded. No implementation task complete yet.
+T1–T4 implemented and exercised; T5 verification and integration recorded in product-acceptance.md.
+
+Evidence-driven adjustments: native named function calls replace textual JSON actions;
+chat cumulative usage limit increased from 60k to 150k after a real turn exhausted 60k;
+Node.js/Git/rg provided without npm because online dependency installation is outside scope;
+CLI commands are import/export directly. Docker snapshot export uses a fixed reader because
+the archive endpoint did not expose tmpfs contents. No dynamic source inspection remains.
+Independent review and real calls discovered failures that were fixed before delivery.

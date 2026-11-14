@@ -4,7 +4,7 @@
   const $ = id => document.getElementById(id);
   const TERMINAL = new Set(['succeeded', 'failed', 'cancelled']);
   const STATUS = { idle: '空闲', queued: '排队中', preparing: '准备容器', running: '执行中', verifying: '验证中', succeeded: '已完成', failed: '执行失败', cancelled: '已取消' };
-  const state = { projects: [], project: null, sessions: [], session: null, task: null, selectedFile: null, savedContent: '', revisions: [], events: [], cursor: 0, stream: null, pollTimer: null, loadToken: 0, taskToken: 0, noticeTimer: null };
+  const state = { projects: [], project: null, sessions: [], session: null, task: null, selectedFile: null, savedContent: '', editorRevision: 0, revisions: [], events: [], cursor: 0, stream: null, pollTimer: null, loadToken: 0, taskToken: 0, noticeTimer: null };
 
   function el(tag, className, content) {
     const node = document.createElement(tag);
@@ -38,6 +38,10 @@
   }
   function date(seconds) { return new Date(seconds * 1000).toLocaleString('zh-CN', { month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' }); }
   function active() { return state.task && !TERMINAL.has(state.task.status); }
+  function dirtyEditor() { return !!state.selectedFile && $('file-editor').value !== state.savedContent; }
+  function viewStamp() { return { projectId: state.project?.id, sessionId: state.session?.id, token: state.loadToken }; }
+  function sameView(stamp) { return state.project?.id === stamp.projectId && state.session?.id === stamp.sessionId && state.loadToken === stamp.token; }
+  function confirmDiscard(action) { return !dirtyEditor() || confirm(`当前文件有未保存的修改。放弃修改并${action}？`); }
   function draftKey() { return state.session ? `sandboxcoder:draft:${state.session.id}` : null; }
   function saveDraft() { const key = draftKey(); if (key) localStorage.setItem(key, $('composer-input').value); }
   function selectTab(tab) {
@@ -97,8 +101,9 @@
     $('task-status').className = `status-pill ${status}`;
   }
   async function loadProjects() { state.projects = await request('/api/projects'); renderProjects(); }
-  async function selectProject(projectId) {
+  async function selectProject(projectId, discardConfirmed = false) {
     if (!projectId) return;
+    if (!discardConfirmed && !confirmDiscard('切换项目')) return;
     saveDraft(); closeTask();
     const token = ++state.loadToken;
     const [project, sessions] = await Promise.all([request(`/api/projects/${projectId}`), request(`/api/projects/${projectId}/sessions`)]);
@@ -160,7 +165,7 @@
     }
     view.scrollTop = view.scrollHeight;
   }
-  function renderFiles() {
+  function renderFiles(preserveDirty = false) {
     const list = $('file-tree'); list.replaceChildren();
     const files = state.project?.files || {};
     const paths = Object.keys(files).sort((a, b) => a.localeCompare(b));
@@ -178,16 +183,20 @@
     $('file-empty').hidden = !!selected;
     if (selected) {
       $('editor-path').textContent = selected;
-      state.savedContent = files[selected];
-      $('file-editor').value = files[selected];
+      const keepDraft = preserveDirty && dirtyEditor();
+      if (!keepDraft) {
+        state.savedContent = files[selected];
+        state.editorRevision = state.project.revision;
+        $('file-editor').value = files[selected];
+      }
       $('file-editor').disabled = !!active();
       $('delete-file').disabled = !!active();
-      $('save-file').disabled = true;
-      $('editor-dirty').hidden = true;
+      $('save-file').disabled = !keepDraft || !!active();
+      $('editor-dirty').hidden = !keepDraft;
     }
   }
   function selectFile(path) {
-    if ($('file-editor').value !== state.savedContent && state.selectedFile && !confirm('当前文件有未保存的修改。放弃修改并切换文件？')) return;
+    if (state.selectedFile !== path && !confirmDiscard('切换文件')) return;
     state.selectedFile = path; renderFiles(); selectTab('files');
   }
   function renderRevisions() {
@@ -209,16 +218,18 @@
   async function loadRevisions() {
     if (!state.project) return;
     const projectId = state.project.id;
+    const token = state.loadToken;
     const revisions = await request(`/api/projects/${projectId}/revisions`);
-    if (state.project?.id === projectId) { state.revisions = revisions; renderRevisions(); }
+    if (state.project?.id === projectId && token === state.loadToken) { state.revisions = revisions; renderRevisions(); }
   }
   async function refreshProject() {
     if (!state.project) return;
     const projectId = state.project.id;
+    const token = state.loadToken;
     const project = await request(`/api/projects/${projectId}`);
-    if (state.project?.id !== projectId) return;
+    if (state.project?.id !== projectId || token !== state.loadToken) return;
     state.project = project;
-    renderChrome(); renderFiles(); await loadRevisions(); await loadProjects();
+    renderChrome(); renderFiles(true); await loadRevisions(); await loadProjects();
   }
   function eventLabel(event) {
     const payload = event.payload || {};
@@ -290,6 +301,7 @@
     if (!preserveEvents) { state.events = []; state.cursor = 0; }
   }
   async function inspectTask(taskId, allowProjectTask = false) {
+    if (active() && state.task.id !== taskId) { showNotice('当前任务仍在执行，请结束后查看历史任务。'); return; }
     closeTask();
     const token = state.taskToken;
     const task = await request(`/api/tasks/${taskId}`);
@@ -341,50 +353,70 @@
       closeTask(true);
       state.task = task;
       renderTask();
+      const stamp = viewStamp();
       const sessionId = state.session?.id;
       const [session] = await Promise.all([request(`/api/sessions/${sessionId}`), refreshProject()]);
-      if (state.session?.id === sessionId) { state.session = session; renderTranscript(session.messages || []); renderSessions(); renderChrome(); }
-      await loadDiff(task.id);
+      if (sameView(stamp)) { state.session = session; renderTranscript(session.messages || []); renderSessions(); renderChrome(); await loadDiff(task.id); }
     }
   }
   async function submit(content) {
     if (!state.session || active()) return;
     content = content.trim();
     if (!content) return;
+    if (dirtyEditor() && !confirm('当前文件有未保存的修改，代理只会看到已保存的版本。仍要发送？')) return;
     const sessionId = state.session.id;
+    const stamp = viewStamp();
     $('send-message').disabled = true;
     try {
       const task = await json(`/api/sessions/${sessionId}/messages`, 'POST', { content, mode: $('mode-select').value });
-      if (state.session?.id !== sessionId) return;
+      if (!sameView(stamp)) return;
       $('composer-input').value = ''; saveDraft();
       const session = await request(`/api/sessions/${sessionId}`);
+      if (!sameView(stamp)) return;
       state.session = session; renderTranscript(session.messages || []);
       await inspectTask(task.id);
-      state.sessions = await request(`/api/projects/${state.project.id}/sessions`);
+      if (!sameView(stamp)) return;
+      const sessions = await request(`/api/projects/${stamp.projectId}/sessions`);
+      if (!sameView(stamp)) return;
+      state.sessions = sessions;
       renderSessions();
     } finally { renderChrome(); }
   }
   async function saveFile() {
     if (!state.project || !state.selectedFile || active()) return;
+    if (state.editorRevision !== state.project.revision && !confirm('项目修订已变化。覆盖当前版本中的这个文件？')) return;
+    const stamp = viewStamp();
     const content = $('file-editor').value;
     const path = state.selectedFile;
-    const project = await json(`/api/projects/${state.project.id}/files`, 'PUT', { path, content, expected_revision: state.project.revision });
-    state.project = project; state.selectedFile = path; renderChrome(); renderFiles(); await loadRevisions(); await loadProjects();
-    showNotice(`${path} 已保存 · 修订 ${project.revision}`, true);
+    $('save-file').disabled = true;
+    try {
+      const project = await json(`/api/projects/${stamp.projectId}/files`, 'PUT', { path, content, expected_revision: state.project.revision });
+      if (!sameView(stamp)) return;
+      if (state.selectedFile !== path) { await refreshProject(); return; }
+      state.project = project; state.savedContent = content; state.editorRevision = project.revision;
+      renderChrome(); renderFiles(true); await loadRevisions(); await loadProjects();
+      showNotice(`${path} 已保存 · 修订 ${project.revision}`, true);
+    } finally { if (sameView(stamp)) renderChrome(); }
   }
   async function deleteFile() {
     if (!state.project || !state.selectedFile || active()) return;
     const path = state.selectedFile;
-    if (!confirm(`删除 ${path}？此操作会创建新修订，可从历史恢复。`)) return;
+    if (!confirm(`删除 ${path}？${dirtyEditor() ? '未保存的修改会丢失。' : ''}此操作会创建新修订，可从历史恢复。`)) return;
+    const stamp = viewStamp();
     const query = new URLSearchParams({ path, expected_revision: String(state.project.revision) });
-    state.project = await request(`/api/projects/${state.project.id}/files?${query}`, { method: 'DELETE' });
+    const project = await request(`/api/projects/${stamp.projectId}/files?${query}`, { method: 'DELETE' });
+    if (!sameView(stamp)) return;
+    state.project = project;
     state.selectedFile = null; renderChrome(); renderFiles(); await loadRevisions(); await loadProjects();
     showNotice(`${path} 已删除`, true);
   }
   async function restoreRevision(revision) {
     if (!state.project || active()) return;
-    if (!confirm(`将项目恢复到修订 ${revision}？当前状态会保存在修订历史中。`)) return;
-    state.project = await json(`/api/projects/${state.project.id}/restore`, 'POST', { revision, expected_revision: state.project.revision });
+    if (!confirm(`将项目恢复到修订 ${revision}？${dirtyEditor() ? '未保存的修改会丢失。' : ''}当前状态会保存在修订历史中。`)) return;
+    const stamp = viewStamp();
+    const project = await json(`/api/projects/${stamp.projectId}/restore`, 'POST', { revision, expected_revision: state.project.revision });
+    if (!sameView(stamp)) return;
+    state.project = project;
     renderChrome(); renderFiles(); await loadRevisions(); await loadProjects();
     showNotice(`已恢复修订 ${revision}，当前为修订 ${state.project.revision}`, true);
   }
@@ -393,6 +425,9 @@
     showNotice(message.includes('conflict') || message.includes('busy') ? `${message}。请刷新项目后重试。` : message);
   }
   function wire() {
+    window.addEventListener('beforeunload', event => {
+      if (dirtyEditor()) { event.preventDefault(); event.returnValue = ''; }
+    });
     $('new-project').addEventListener('click', () => $('project-dialog').showModal());
     $('import-project').addEventListener('click', () => $('import-dialog').showModal());
     $('new-session').addEventListener('click', () => $('session-dialog').showModal());
@@ -401,30 +436,36 @@
     for (const button of document.querySelectorAll('.workspace-tabs .tab')) button.addEventListener('click', () => selectTab(button.dataset.tab));
     $('project-form').addEventListener('submit', async event => {
       event.preventDefault();
+      if (!confirmDiscard('创建并切换到新项目')) return;
       try {
         const project = await json('/api/projects', 'POST', { name: $('project-name').value.trim(), files: {} });
-        $('project-dialog').close(); $('project-form').reset(); await loadProjects(); await selectProject(project.id);
+        $('project-dialog').close(); $('project-form').reset(); await loadProjects(); await selectProject(project.id, true);
         showNotice('项目已创建。现在可以发送第一条消息。', true);
       } catch (error) { report(error); }
     });
     $('import-form').addEventListener('submit', async event => {
       event.preventDefault();
+      if (!confirmDiscard('导入并切换到新项目')) return;
       try {
         const file = $('import-zip').files[0];
         if (!file || file.size > 4 * 1024 * 1024) throw new Error('请选择不超过 4 MiB 的 ZIP 文件');
         const query = new URLSearchParams({ name: $('import-name').value.trim() });
         const response = await request(`/api/projects/import?${query}`, { method: 'POST', headers: { 'Content-Type': 'application/zip' }, body: file });
-        $('import-dialog').close(); $('import-form').reset(); await loadProjects(); await selectProject(response.project.id);
+        $('import-dialog').close(); $('import-form').reset(); await loadProjects(); await selectProject(response.project.id, true);
         showNotice(response.skipped?.length ? `已导入副本，跳过 ${response.skipped.length} 个不符合限制的文件。` : '已导入项目副本。', true);
       } catch (error) { report(error); }
     });
     $('session-form').addEventListener('submit', async event => {
       event.preventDefault();
       if (!state.project) return;
+      const stamp = viewStamp();
       try {
-        const session = await json(`/api/projects/${state.project.id}/sessions`, 'POST', { title: $('session-title').value.trim() });
+        const session = await json(`/api/projects/${stamp.projectId}/sessions`, 'POST', { title: $('session-title').value.trim() });
+        if (!sameView(stamp)) return;
         $('session-dialog').close(); $('session-form').reset(); $('session-title').value = '新对话';
-        state.sessions = await request(`/api/projects/${state.project.id}/sessions`);
+        const sessions = await request(`/api/projects/${stamp.projectId}/sessions`);
+        if (!sameView(stamp)) return;
+        state.sessions = sessions;
         await selectSession(session.id);
       } catch (error) { report(error); }
     });
@@ -433,8 +474,12 @@
       if (!state.project) return;
       const path = $('file-path').value.trim();
       if (Object.hasOwn(state.project.files, path)) { report(new Error('文件已存在')); return; }
+      if (!confirmDiscard('创建文件')) return;
+      const stamp = viewStamp();
       try {
-        state.project = await json(`/api/projects/${state.project.id}/files`, 'PUT', { path, content: '', expected_revision: state.project.revision });
+        const project = await json(`/api/projects/${stamp.projectId}/files`, 'PUT', { path, content: '', expected_revision: state.project.revision });
+        if (!sameView(stamp)) return;
+        state.project = project;
         $('file-dialog').close(); $('file-form').reset(); state.selectedFile = path;
         renderChrome(); renderFiles(); selectTab('files'); await loadRevisions(); await loadProjects();
         $('file-editor').focus();
@@ -465,8 +510,11 @@
     $('delete-file').addEventListener('click', () => deleteFile().catch(report));
     $('save-settings').addEventListener('click', async () => {
       if (!state.project || active()) return;
+      const stamp = viewStamp();
       try {
-        state.project = await json(`/api/projects/${state.project.id}`, 'PATCH', { expected_revision: state.project.revision, test_command: $('test-command').value });
+        const project = await json(`/api/projects/${stamp.projectId}`, 'PATCH', { expected_revision: state.project.revision, test_command: $('test-command').value });
+        if (!sameView(stamp)) return;
+        state.project = project;
         renderChrome(); await loadRevisions(); await loadProjects(); showNotice('验证命令已保存。', true);
       } catch (error) { report(error); }
     });

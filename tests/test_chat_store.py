@@ -166,3 +166,31 @@ def test_snapshot_limits_and_input_validation(store):
         store.submit_turn(session["id"], " ")
     with pytest.raises(ValueError):
         store.submit_turn(session["id"], "ok", "unsafe")
+
+
+def test_cancel_ignores_invalid_candidate(tmp_path):
+    store = ChatStore(tmp_path / "state.sqlite")
+    project = store.create_project("p", {})
+    session = store.create_session(project["id"])
+    task = store.submit_turn(session["id"], "hello")
+    store.claim()
+    store.transition(task["id"], "running")
+    store.transition(task["id"], "verifying")
+    store.cancel(task["id"])
+    final = store.finish_turn(task["id"], "succeeded", reply="done", files={"../bad": "x"})
+    assert final["status"] == "cancelled"
+    assert len(store.messages(session["id"])) == 2
+
+
+def test_invalid_candidate_becomes_terminal_failure(tmp_path):
+    store = ChatStore(tmp_path / "state.sqlite")
+    project = store.create_project("p", {})
+    session = store.create_session(project["id"])
+    task = store.submit_turn(session["id"], "hello")
+    store.claim()
+    store.transition(task["id"], "running")
+    store.transition(task["id"], "verifying")
+    final = store.finish_turn(task["id"], "succeeded", reply="done", files={"../bad": "x"})
+    assert final["status"] == "failed"
+    assert final["error"] == "invalid_workspace"
+    assert store.project(project["id"])["revision"] == 0

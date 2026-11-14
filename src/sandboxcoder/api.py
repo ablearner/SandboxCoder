@@ -1,17 +1,21 @@
 """Local operator HTTP API."""
 
+import asyncio
+import json
 from pathlib import Path
 from urllib.parse import urlsplit
 from uuid import UUID
 
 from fastapi import FastAPI, Header, HTTPException, Query, Request
-from fastapi.responses import FileResponse, HTMLResponse, JSONResponse
+from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, StreamingResponse
+from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, ConfigDict
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from .catalog import CASES, list_cases
+from .chat_api import create_chat_router
+from .chat_store import ChatStore as Store
 from .config import Settings
-from .store import Store
 
 ARTIFACTS = {"patch.diff", "result.json", "trajectory.json", "verification.txt"}
 LOCAL_HOSTS = {"localhost", "127.0.0.1", "testserver"}
@@ -45,6 +49,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app = FastAPI(title="SandboxCoder", docs_url=None, redoc_url=None, openapi_url=None)
     app.add_middleware(TrustedHostMiddleware, allowed_hosts=list(LOCAL_HOSTS))
     app.state.store = store
+    app.include_router(create_chat_router(settings, store))
+    app.mount("/assets", StaticFiles(directory=Path(__file__).parent / "static"), name="assets")
 
     @app.middleware("http")
     async def local_origin(request: Request, call_next):
@@ -66,11 +72,20 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                     or parts.fragment
                 ):
                     return JSONResponse({"detail": "Foreign Origin"}, status_code=403)
+            chunks, total = [], 0
+            async for chunk in request.stream():
+                total += len(chunk)
+                if total > 8 * 1024 * 1024:
+                    return JSONResponse({"detail": "Request body too large"}, status_code=413)
+                chunks.append(chunk)
+            request._body = b"".join(chunks)
         return await call_next(request)
 
     @app.get("/", response_class=HTMLResponse)
-    def index():
-        page = Path(__file__).parent / "static" / "index.html"
+    @app.get("/benchmarks", response_class=HTMLResponse)
+    def index(request: Request):
+        filename = "index.html" if request.url.path == "/benchmarks" else "workbench.html"
+        page = Path(__file__).parent / "static" / filename
         return HTMLResponse(
             page.read_text(),
             headers={
@@ -120,6 +135,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         if old["status"] not in {"succeeded", "failed", "cancelled"}:
             raise HTTPException(409, "Task is not terminal")
         try:
+            if old.get("kind") == "chat":
+                return store.submit_turn(old["session_id"], old["prompt"], old["mode"])
             return store.submit(old["case_id"])
         except ValueError as exc:
             raise HTTPException(409, str(exc)) from exc
@@ -128,6 +145,41 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     def events(task_id: str, after: int = Query(0, ge=0)):
         _get(store, task_id)
         return store.events(task_id, after)
+
+    @app.get("/api/tasks/{task_id}/stream")
+    async def stream(task_id: str, request: Request, after: int = Query(0, ge=0)):
+        _get(store, task_id)
+        try:
+            cursor = max(after, int(request.headers.get("last-event-id", "0")))
+            if cursor < 0:
+                raise ValueError()
+        except ValueError:
+            raise HTTPException(422, "Invalid event cursor") from None
+
+        async def generate():
+            nonlocal cursor
+            while not await request.is_disconnected():
+                batch = await asyncio.to_thread(store.events, task_id, cursor)
+                for entry in batch:
+                    cursor = entry["id"]
+                    yield f"id: {cursor}\ndata: {json.dumps(entry, ensure_ascii=False)}\n\n"
+                if len(batch) == 500:
+                    continue
+                current = await asyncio.to_thread(store.get, task_id)
+                if current["status"] in {"succeeded", "failed", "cancelled"}:
+                    # Re-read after observing terminal state to include its committed event.
+                    remaining = await asyncio.to_thread(store.events, task_id, cursor)
+                    if remaining:
+                        continue
+                    break
+                yield ": keepalive\n\n"
+                await asyncio.sleep(0.4)
+
+        return StreamingResponse(
+            generate(),
+            media_type="text/event-stream",
+            headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"},
+        )
 
     @app.get("/api/tasks/{task_id}/artifacts/{name}")
     def artifact(task_id: str, name: str):

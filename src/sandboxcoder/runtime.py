@@ -149,7 +149,7 @@ class Sandbox:
             if result.exit_code != 0:
                 raise RuntimeError("Failed to provision sandbox inputs")
 
-    def run(self, command, *, timeout=None):
+    def run(self, command, *, timeout=None, output_limit=None, on_output=None):
         if len(command) > SOURCE_LIMIT:
             raise ValueError("Command exceeds limit")
         timeout = timeout or self.manager.settings.command_timeout
@@ -169,7 +169,7 @@ class Sandbox:
         total = 0
         errors = []
         done = threading.Event()
-        limit = self.manager.settings.output_limit
+        limit = output_limit or self.manager.settings.output_limit
 
         def drain():
             nonlocal total
@@ -186,7 +186,12 @@ class Sandbox:
         thread = threading.Thread(target=drain, daemon=True)
         started = time.monotonic()
         thread.start()
+        reported = 0
         while not done.wait(0.05):
+            if on_output and len(data) > reported:
+                end = len(data)
+                on_output(bytes(data[reported:end]).decode("utf-8", errors="replace"))
+                reported = end
             if self.abort():
                 self.close()
                 done.wait(2)
@@ -195,6 +200,8 @@ class Sandbox:
                 self.close()
                 done.wait(2)
                 raise CommandTimeout("Command deadline exceeded; sandbox terminated")
+        if on_output and len(data) > reported:
+            on_output(bytes(data[reported:]).decode("utf-8", errors="replace"))
         if errors:
             raise RuntimeError("Sandbox execution transport failed") from errors[0]
         info = api.exec_inspect(exec_id)

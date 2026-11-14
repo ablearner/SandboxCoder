@@ -26,6 +26,8 @@ The controller will independently verify your patch in a new container."""
 
 
 class RemoteModel:
+    max_output_tokens = 2048
+
     def __init__(self, settings, abort=None, event=None, transport=None):
         self.settings = settings
         self.abort = abort or (lambda: False)
@@ -33,6 +35,12 @@ class RemoteModel:
         self.transport = transport
         self.calls = []
         self.total_tokens = 0
+
+    def prepare_payload(self, payload):
+        return payload
+
+    def response_content(self, data):
+        return data["choices"][0]["message"]["content"]
 
     async def _request(self, messages):
         if self.abort():
@@ -49,9 +57,12 @@ class RemoteModel:
                 if m["role"] in ("system", "user", "assistant")
             ],
             "response_format": {"type": "json_object"},
-            "max_tokens": min(2048, self.settings.token_limit - self.total_tokens),
+            "max_tokens": min(
+                self.max_output_tokens, self.settings.token_limit - self.total_tokens
+            ),
             "temperature": 0.1,
         }
+        payload = self.prepare_payload(payload)
         if len(json.dumps(payload)) > 200000:
             raise RuntimeError("model_context_limit_exceeded")
         started = time.monotonic()
@@ -89,7 +100,7 @@ class RemoteModel:
             self.total_tokens += row["usage"].get("total_tokens", 0)
             if self.total_tokens > self.settings.token_limit:
                 raise RuntimeError("model_token_budget_exceeded")
-            return data["choices"][0]["message"]["content"]
+            return self.response_content(data)
         finally:
             row["seconds"] = round(time.monotonic() - started, 3)
             self.calls.append(row)

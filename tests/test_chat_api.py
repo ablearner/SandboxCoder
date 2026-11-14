@@ -141,3 +141,11 @@ def test_restore_config_patch_delete_and_path_boundary(tmp_path):
     assert [
         item["revision"] for item in api.get(f"/api/projects/{project_id}/revisions").json()
     ] == [3, 2, 1, 0]
+
+
+def test_delete_checks_stale_revision_before_missing_file(tmp_path):
+    api = client(tmp_path)
+    project = api.post("/api/projects", json={"name": "p", "files": {"a.txt": "a"}}).json()
+    url = f"/api/projects/{project['id']}/files"
+    assert api.delete(url, params={"path": "a.txt", "expected_revision": 0}).status_code == 200
+    assert api.delete(url, params={"path": "a.txt", "expected_revision": 0}).status_code == 409

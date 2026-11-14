@@ -219,6 +219,7 @@ class ChatStore(Store):
 
     def session(self, session_id):
         with self._connection() as db:
+            db.execute("BEGIN")
             data = self._session_row(db, session_id)
             active = db.execute(
                 """SELECT t.* FROM tasks t JOIN sessions s ON s.id=t.session_id
@@ -227,7 +228,13 @@ class ChatStore(Store):
                 ORDER BY t.created_at DESC LIMIT 1""",
                 (data["project_id"],),
             ).fetchone()
-        data["messages"] = self.messages(session_id)
+            data["messages"] = [
+                dict(row)
+                for row in db.execute(
+                    "SELECT * FROM (SELECT * FROM messages WHERE session_id=? ORDER BY id DESC LIMIT 200) ORDER BY id",
+                    (session_id,),
+                ).fetchall()
+            ]
         data["active_task"] = self._task(active) if active else None
         return data
 
@@ -298,8 +305,6 @@ class ChatStore(Store):
             raise ValueError("Invalid finish status")
         if not isinstance(reply, str) or len(reply) > 20000 or "\x00" in reply:
             raise ValueError("Invalid reply")
-        if files is not None:
-            files = validate_files(files)
         with self._connection(immediate=True) as db:
             old = self._get(db, task_id)
             if old["kind"] != "chat" or status not in NEXT.get(old["status"], set()):
@@ -314,6 +319,15 @@ class ChatStore(Store):
             elif status == "succeeded" and old["base_revision"] != project["revision"]:
                 status, error = "failed", "workspace_conflict"
                 reply = "工作区版本冲突，项目文件未更改。"
+            if status == "succeeded" and old["mode"] == "code" and files is not None:
+                try:
+                    files = validate_files(files)
+                except ValueError:
+                    status, error, reply = (
+                        "failed",
+                        "invalid_workspace",
+                        "工作区文件校验失败，项目文件未更改。",
+                    )
             revision = project["revision"]
             if (
                 status == "succeeded"

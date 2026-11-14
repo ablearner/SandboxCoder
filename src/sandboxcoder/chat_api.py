@@ -128,6 +128,8 @@ def create_chat_router(settings, store: ChatStore | None = None) -> APIRouter:
         project_id = _uuid(project_id, "Project")
         project = _call(store.project, project_id)
         path = _call(valid_path, path)
+        if project["revision"] != expected_revision:
+            raise HTTPException(409, "Workspace revision conflict")
         if path not in project["files"]:
             raise HTTPException(404, "File not found")
         files = dict(project["files"])

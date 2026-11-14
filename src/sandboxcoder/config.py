@@ -20,10 +20,22 @@ class Settings:
     step_limit: int = 15
     token_limit: int = 12000
     output_limit: int = 32000
+    chat_timeout: int = 600
+    chat_step_limit: int = 40
+    chat_token_limit: int = 150000
 
     def __post_init__(self):
         self.data_dir = Path(self.data_dir).resolve()
-        for key in ("task_timeout", "command_timeout", "step_limit", "token_limit", "output_limit"):
+        for key in (
+            "task_timeout",
+            "command_timeout",
+            "step_limit",
+            "token_limit",
+            "output_limit",
+            "chat_timeout",
+            "chat_step_limit",
+            "chat_token_limit",
+        ):
             if not 0 < getattr(self, key) <= 1000000:
                 raise ValueError(f"Invalid {key}")
         self.data_dir.mkdir(parents=True, exist_ok=True, mode=0o700)
@@ -55,7 +67,15 @@ class Settings:
             value = os.getenv(prefix + key.upper())
             if value:
                 values[key] = value
-        for key in ("task_timeout", "command_timeout", "step_limit", "token_limit"):
+        for key in (
+            "task_timeout",
+            "command_timeout",
+            "step_limit",
+            "token_limit",
+            "chat_timeout",
+            "chat_step_limit",
+            "chat_token_limit",
+        ):
             if value := os.getenv(prefix + key.upper()):
                 values[key] = int(value)
         return cls(**values)

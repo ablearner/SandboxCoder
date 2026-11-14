@@ -10,8 +10,10 @@ from pathlib import Path
 
 from sandboxcoder.agent import run_agent
 from sandboxcoder.catalog import get_case
+from sandboxcoder.chat_agent import run_chat_agent
+from sandboxcoder.chat_store import ChatStore
+from sandboxcoder.chat_worker import execute_chat
 from sandboxcoder.runtime import Cancelled, CommandTimeout, DockerManager, InvalidPatch
-from sandboxcoder.store import Store
 from sandboxcoder.verifier import verify_source
 
 
@@ -73,11 +75,12 @@ def baseline_snapshot(case, path):
 
 
 class Worker:
-    def __init__(self, settings, *, agent_runner=run_agent):
+    def __init__(self, settings, *, agent_runner=run_agent, chat_agent_runner=run_chat_agent):
         self.settings = settings
-        self.store = Store(settings.db_path)
+        self.store = ChatStore(settings.db_path)
         self.manager = DockerManager(settings)
         self.agent_runner = agent_runner
+        self.chat_agent_runner = chat_agent_runner
         self.stop = threading.Event()
         self.lock = WorkerLock(settings)
         self.started = False
@@ -120,6 +123,8 @@ class Worker:
         return True
 
     def execute(self, task):
+        if task.get("kind") == "chat":
+            return execute_chat(self, task)
         task_id = task["id"]
         started = time.monotonic()
         deadline = started + self.settings.task_timeout

@@ -196,7 +196,8 @@
     }
   }
   function selectFile(path) {
-    if (state.selectedFile !== path && !confirmDiscard('切换文件')) return;
+    if (state.selectedFile === path) { selectTab('files'); return; }
+    if (!confirmDiscard('切换文件')) return;
     state.selectedFile = path; renderFiles(); selectTab('files');
   }
   function renderRevisions() {

@@ -82,6 +82,8 @@ try {
     await page.locator('#project-list .nav-item').filter({ hasText: importName }).click();
     await page.locator('#file-tree').getByRole('button', { name: 'src/imported.py' }).click();
     await page.locator('#file-editor').fill('draft in project A');
+    await page.locator('#file-tree').getByRole('button', { name: 'src/imported.py' }).click();
+    assert.equal(await page.locator('#file-editor').inputValue(), 'draft in project A');
     page.once('dialog', dialog => dialog.dismiss());
     await page.locator('#project-list .nav-item').filter({ hasText: otherName }).click();
     await page.waitForTimeout(200);

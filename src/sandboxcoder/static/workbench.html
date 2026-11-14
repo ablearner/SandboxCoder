@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>SandboxCoder · 工作台</title>
+  <link rel="stylesheet" href="/assets/workbench.css">
+  <script src="/assets/workbench.js" defer></script>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" aria-label="项目与对话">
+      <div class="brand"><span class="brand-mark" aria-hidden="true">S<span class="brand-dot">·</span></span><span><strong>SandboxCoder</strong><small>LOCAL WORKBENCH</small></span></div>
+      <div class="sidebar-actions"><button id="new-project" class="primary small">＋ 新建项目</button><button id="import-project" class="quiet small" title="从 ZIP 导入">导入 ZIP</button></div>
+      <div class="section-caption"><span>项目</span><span id="project-count">0</span></div>
+      <nav id="project-list" class="project-list" aria-label="项目列表"></nav>
+      <div class="section-caption session-caption"><span>当前项目的对话</span><button id="new-session" class="icon-button" title="新对话" aria-label="新对话" disabled>＋</button></div>
+      <nav id="session-list" class="session-list" aria-label="对话列表"></nav>
+      <div class="sidebar-footer"><span class="online-dot"></span> 本地运行 · 容器隔离 <a href="/benchmarks">基准任务 ↗</a></div>
+    </aside>
+
+    <main class="conversation">
+      <header class="topbar"><div class="breadcrumbs"><span id="current-project-name">选择或新建项目</span><span class="crumb-separator">/</span><strong id="current-session-name">开始工作</strong></div><div class="top-actions"><span id="task-status" class="status-pill idle">空闲</span><button id="export-project" class="quiet small" disabled>导出 ZIP</button></div></header>
+      <div id="notice" class="notice" role="status" hidden></div>
+      <div id="transcript" class="transcript" aria-live="polite"><div class="welcome"><div class="welcome-icon">✳</div><p class="eyebrow">YOUR LOCAL CODING SPACE</p><h1>让想法在隔离工作区里落地。</h1><p>创建一个空项目，或导入 ZIP。描述你要实现、修改或理解的代码；每次对话都会接着当前文件和历史继续。</p><div class="welcome-steps"><span>01 · 创建项目</span><span>02 · 描述任务</span><span>03 · 检查改动</span></div></div></div>
+      <div id="task-panel" class="task-panel" hidden><div class="task-panel-top"><div><span class="eyebrow">AGENT ACTIVITY</span><strong id="task-panel-title">执行中</strong></div><button id="trace-toggle" class="quiet small" aria-expanded="false">展开执行记录</button></div><div id="task-progress" class="task-progress"></div><div id="trace" class="trace" hidden></div><div id="task-outcome" class="task-outcome" hidden></div><div class="task-panel-actions"><button id="stop-task" class="danger small" hidden>停止任务</button><button id="retry-task" class="quiet small" hidden>重试</button><a id="download-patch" class="quiet small link-button" hidden>下载补丁</a></div></div>
+      <div class="composer-wrap"><div class="composer"><textarea id="composer-input" rows="3" placeholder="描述要构建、修改或解释的内容…" aria-label="发送消息" disabled></textarea><div class="composer-bottom"><div class="mode-control"><label for="mode-select">模式</label><select id="mode-select"><option value="code">代码 · 可编辑并运行</option><option value="plan">规划 · 只读分析</option></select></div><span class="composer-hint">Ctrl / ⌘ + Enter 发送</span><button id="send-message" class="primary send" disabled>发送 <span aria-hidden="true">↗</span></button></div></div><p class="safety-note">项目是导入文件的隔离副本。容器内可运行 Python 标准库和 Node.js 内置工具；网络与依赖安装不可用。</p></div>
+    </main>
+
+    <aside class="workspace" aria-label="项目工作区"><div class="workspace-header"><div><span class="eyebrow">WORKSPACE</span><h2>项目文件</h2></div><span id="revision-badge" class="revision-badge">rev 0</span></div><div class="workspace-tabs" role="tablist"><button class="tab active" data-tab="files" role="tab" aria-selected="true">文件</button><button class="tab" data-tab="changes" role="tab" aria-selected="false">改动</button><button class="tab" data-tab="history" role="tab" aria-selected="false">历史</button></div>
+      <section id="tab-files" class="tab-content"><div class="workspace-toolbar"><span id="file-count">0 个文件</span><button id="new-file" class="quiet small" disabled>＋ 新建文件</button></div><div id="file-tree" class="file-tree"></div><div id="editor-panel" class="editor-panel" hidden><div class="editor-header"><strong id="editor-path"></strong><span id="editor-dirty" hidden>未保存</span></div><textarea id="file-editor" spellcheck="false" aria-label="文件内容"></textarea><div class="editor-actions"><button id="delete-file" class="danger small">删除</button><button id="save-file" class="primary small" disabled>保存文件</button></div></div><div id="file-empty" class="aside-empty">选择文件查看内容。最多 256 个 UTF-8 文本文件。</div></section>
+      <section id="tab-changes" class="tab-content" hidden><div class="workspace-toolbar"><span>最近一次执行</span></div><div id="change-summary" class="aside-empty">发送任务后在这里查看改动与验证。</div><div id="change-list" class="change-list"></div><pre id="diff-preview" class="diff-preview" hidden></pre></section>
+      <section id="tab-history" class="tab-content" hidden><div class="workspace-toolbar"><span>项目修订</span><button id="refresh-history" class="quiet small" disabled>刷新</button></div><div id="revision-list" class="revision-list"></div></section>
+      <div class="workspace-settings"><label for="test-command">验证命令</label><div class="setting-row"><input id="test-command" type="text" placeholder="例如 python -m unittest" disabled><button id="save-settings" class="quiet small" disabled>保存</button></div><small>每次代码任务完成后，在新的隔离容器中运行。</small></div>
+    </aside>
+  </div>
+
+  <dialog id="project-dialog"><form id="project-form" method="dialog"><div class="dialog-head"><span class="eyebrow">NEW WORKSPACE</span><h2>新建空项目</h2><p>从一条消息开始，或先添加项目文件。</p></div><label for="project-name">项目名称</label><input id="project-name" name="name" maxlength="100" required placeholder="例如 我的应用"><div class="dialog-actions"><button type="button" class="quiet" data-close>取消</button><button id="create-project" class="primary" type="submit">创建项目</button></div></form></dialog>
+  <dialog id="import-dialog"><form id="import-form" method="dialog"><div class="dialog-head"><span class="eyebrow">IMPORT A COPY</span><h2>导入 ZIP 项目</h2><p>仅导入符合限制的 UTF-8 文本文件。原始目录不会被修改。</p></div><label for="import-name">项目名称</label><input id="import-name" maxlength="100" required placeholder="例如 现有代码"><label for="import-zip">ZIP 文件 · 最大 4 MiB</label><input id="import-zip" type="file" accept=".zip,application/zip" required><div class="dialog-actions"><button type="button" class="quiet" data-close>取消</button><button id="import-submit" class="primary" type="submit">导入副本</button></div></form></dialog>
+  <dialog id="session-dialog"><form id="session-form" method="dialog"><div class="dialog-head"><span class="eyebrow">NEW CONVERSATION</span><h2>开始新对话</h2><p>新对话会继续使用当前项目文件。</p></div><label for="session-title">对话名称</label><input id="session-title" maxlength="100" required value="新对话"><div class="dialog-actions"><button type="button" class="quiet" data-close>取消</button><button id="create-session" class="primary" type="submit">创建对话</button></div></form></dialog>
+  <dialog id="file-dialog"><form id="file-form" method="dialog"><div class="dialog-head"><span class="eyebrow">NEW FILE</span><h2>添加文本文件</h2><p>使用相对于项目根目录的路径。</p></div><label for="file-path">文件路径</label><input id="file-path" maxlength="240" required placeholder="src/main.py"><div class="dialog-actions"><button type="button" class="quiet" data-close>取消</button><button id="create-file" class="primary" type="submit">添加文件</button></div></form></dialog>
+</body>
+</html>

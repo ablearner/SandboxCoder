@@ -1,6 +1,7 @@
 // Browser acceptance for the local conversational workbench.
 // BASE_URL defaults to the chat server. --mutate creates a small project without running an agent.
 import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
 import { chromium } from 'playwright';
 
 const base = process.env.BASE_URL || 'http://127.0.0.1:58101';
@@ -61,6 +62,13 @@ try {
       await page.locator('#trace-toggle').click();
       assert.equal(await page.locator('#trace').isVisible(), true);
     }
+    const archive = execFileSync('python3', ['-c', 'import io,sys,zipfile; b=io.BytesIO(); z=zipfile.ZipFile(b,"w"); z.writestr("src/imported.py","print(42)\\n"); z.writestr(".env","SECRET=skip\\n"); z.close(); sys.stdout.buffer.write(b.getvalue())']);
+    await page.locator('#import-project').click();
+    await page.locator('#import-name').fill(`Imported smoke ${Date.now()}`);
+    await page.locator('#import-zip').setInputFiles({ name: 'sample.zip', mimeType: 'application/zip', buffer: archive });
+    await page.locator('#import-submit').click();
+    await page.locator('#file-tree').getByRole('button', { name: 'src/imported.py' }).waitFor();
+    assert.equal(await page.locator('#file-tree').getByRole('button', { name: '.env' }).count(), 0);
   }
   assert.deepEqual(errors, []);
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);

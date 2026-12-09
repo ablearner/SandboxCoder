@@ -1,1 +1,1 @@
-"""SandboxCoder: task orchestration around mini-SWE-agent and Docker."""
+"""SandboxCoder: task orchestration around Pi Coding Agent and Docker."""

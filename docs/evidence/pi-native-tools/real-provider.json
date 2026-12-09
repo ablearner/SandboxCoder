@@ -1,0 +1,41 @@
+{
+  "date": "2026-11-23",
+  "provider": "DeepSeek",
+  "model": "deepseek-flash",
+  "passed": true,
+  "turns": [
+    {
+      "id": "af792403-9f10-43e9-8c41-f2c978b78ebd",
+      "status": "succeeded",
+      "cleanup": "clean",
+      "api_calls": 7,
+      "verification": "passed"
+    },
+    {
+      "id": "beb8f831-4820-4cb5-9a30-e5669a68f19e",
+      "status": "succeeded",
+      "cleanup": "clean",
+      "api_calls": 7,
+      "verification": "passed"
+    },
+    {
+      "id": "06bf744a-6a24-4a7d-b800-02e7e0ad5331",
+      "status": "succeeded",
+      "cleanup": "clean",
+      "api_calls": 2,
+      "verification": "not_run"
+    }
+  ],
+  "successful_turn_api_calls": 16,
+  "cancel": {
+    "status": "cancelled",
+    "cleanup": "clean"
+  },
+  "assertions": [
+    "second turn retains prior project naming",
+    "Plan revision unchanged",
+    "cancelled draft not published",
+    "code turns verified in fresh containers"
+  ],
+  "raw_data_location": "/tmp/sandboxcoder-native-live-ft69ztz5"
+}

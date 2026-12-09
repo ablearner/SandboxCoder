@@ -1,7 +1,17 @@
 {
-  "name": "sandboxcoder-browser-checks",
+  "name": "sandboxcoder",
   "version": "0.1.0",
   "private": true,
-  "scripts": { "test:browser": "node scripts/browser-smoke.cjs" },
-  "devDependencies": { "playwright": "1.58.2" }
+  "scripts": {
+    "test:browser": "node scripts/browser-smoke.cjs",
+    "check:agent": "node --check src/sandboxcoder/pi/runner.mjs && node --check src/sandboxcoder/pi/native_tools.mjs"
+  },
+  "devDependencies": {
+    "playwright": "1.58.2"
+  },
+  "dependencies": {
+    "@earendil-works/pi-coding-agent": "1.5.2",
+    "minimatch": "11.0.3",
+    "node": "22.22.2"
+  }
 }

@@ -1,0 +1,38 @@
+{
+  "date": "2026-11-16T01:02:27.695699+08:00",
+  "engine": "pi-coding-agent",
+  "pi_version": "1.5.2",
+  "node_version": "22.22.2",
+  "pytest": {
+    "passed": 95,
+    "subtests_passed": 10,
+    "warnings": 1
+  },
+  "benchmark": {
+    "passed": true,
+    "cases": 10,
+    "api_calls": 30,
+    "total_tokens": 23567,
+    "behavioral_checks": 44
+  },
+  "conversation": {
+    "passed": true,
+    "completed_turns": 3,
+    "api_calls_completed_turns": 14,
+    "cancel_status": "cancelled"
+  },
+  "browser": {
+    "passed": true,
+    "task_id": "ef6d1356-b02f-40c2-9bd8-07a59aade59c",
+    "api_calls": 3
+  },
+  "remaining_validation_containers": 0,
+  "checks": {
+    "npm_ci": true,
+    "uv_lock_check_offline": true,
+    "ruff": true,
+    "format": true,
+    "node_syntax": true,
+    "git_diff_check": true
+  }
+}

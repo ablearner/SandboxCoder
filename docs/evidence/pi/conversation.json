@@ -1,0 +1,137 @@
+{
+  "passed": true,
+  "kind": "real_provider_http_docker",
+  "started_at": 1794760849.7923212,
+  "completed_at": 1794760897.3905191,
+  "project_id": "17c48640-98e2-4f0b-a8bc-07d4784478d2",
+  "session_id": "f0225490-c180-41b2-b459-5c5d00d240b6",
+  "turns": [
+    {
+      "id": "872b922c-ac4c-4f5c-8eb6-9880fc4c3816",
+      "status": "succeeded",
+      "error": null,
+      "cleanup_status": "clean",
+      "mode": "code",
+      "base_revision": 0,
+      "engine": "pi-coding-agent",
+      "engine_version": "1.5.2",
+      "api_calls": 4,
+      "total_tokens": 9983,
+      "provider_statuses": [
+        200,
+        200,
+        200,
+        200
+      ],
+      "verification_status": "passed",
+      "changes": [
+        {
+          "path": "README.md",
+          "status": "added",
+          "additions": 59,
+          "deletions": 0
+        },
+        {
+          "path": "cli.py",
+          "status": "added",
+          "additions": 26,
+          "deletions": 0
+        },
+        {
+          "path": "tests/test_textstats.py",
+          "status": "added",
+          "additions": 39,
+          "deletions": 0
+        },
+        {
+          "path": "textstats.py",
+          "status": "added",
+          "additions": 23,
+          "deletions": 0
+        }
+      ]
+    },
+    {
+      "id": "6f47fe89-801c-44c2-a2ce-d73de27416ad",
+      "status": "succeeded",
+      "error": null,
+      "cleanup_status": "clean",
+      "mode": "code",
+      "base_revision": 1,
+      "engine": "pi-coding-agent",
+      "engine_version": "1.5.2",
+      "api_calls": 8,
+      "total_tokens": 35629,
+      "provider_statuses": [
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200
+      ],
+      "verification_status": "passed",
+      "changes": [
+        {
+          "path": "README.md",
+          "status": "modified",
+          "additions": 10,
+          "deletions": 5
+        },
+        {
+          "path": "tests/test_textstats.py",
+          "status": "modified",
+          "additions": 23,
+          "deletions": 2
+        },
+        {
+          "path": "textstats.py",
+          "status": "modified",
+          "additions": 5,
+          "deletions": 2
+        }
+      ]
+    },
+    {
+      "id": "0d36e18a-a12b-4d60-85ab-35447159aca2",
+      "status": "succeeded",
+      "error": null,
+      "cleanup_status": "clean",
+      "mode": "plan",
+      "base_revision": 2,
+      "engine": "pi-coding-agent",
+      "engine_version": "1.5.2",
+      "api_calls": 2,
+      "total_tokens": 8081,
+      "provider_statuses": [
+        200,
+        200
+      ],
+      "verification_status": "not_run",
+      "changes": []
+    }
+  ],
+  "cancel": {
+    "id": "39c8bd77-fb97-4375-ab87-c2b0ea936d08",
+    "status": "cancelled",
+    "error": "cancelled",
+    "cleanup_status": "clean",
+    "mode": "code",
+    "base_revision": 2,
+    "engine": null,
+    "engine_version": null,
+    "api_calls": null,
+    "total_tokens": null,
+    "provider_statuses": [],
+    "verification_status": "not_run",
+    "changes": []
+  },
+  "checks": [
+    "create standard-library project",
+    "continue with history and add nonempty_lines",
+    "Plan reads files without revision change",
+    "cancel after write does not publish candidate"
+  ]
+}

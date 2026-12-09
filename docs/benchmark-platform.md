@@ -2,7 +2,7 @@
 
 面向 Python 修复任务的 Coding Agent 平台：选择任务，模型在 Docker 沙箱内读写代码、运行测试，服务端导出补丁，在全新容器内重新应用并验证，保留执行轨迹与结果。
 
-基于 **mini-SWE-agent 2.4.6** 的真实 `DefaultAgent`，增加任务服务、Docker 执行适配、持久化、取消恢复和独立验证。适合作为 Coding Agent / AI 应用后端的面试演示项目。
+基于 **Pi Coding Agent SDK 1.5.2**，通过 Python/Node JSONL 桥接任务服务、Docker 工具、持久化、取消恢复和独立验证。适合作为 Coding Agent / AI 应用后端的面试演示项目。
 
 当前范围：**Linux 单机、可信本地操作者、固定 10 个 Python 修复样例**。API 仅监听 `127.0.0.1`。这里的“完成”指这一范围内的产品闭环；没有实现公网多租户、任意 GitHub 仓库导入或 SWE-bench 评测。
 
@@ -10,7 +10,7 @@
 
 - 浏览器选择任务，查看状态和增量事件，取消、重试、下载补丁/结果/轨迹/验证日志。
 - FastAPI 与 Worker 分进程；SQLite WAL 持久化任务和事件，事务领取、幂等提交、队列上限。
-- mini-SWE-agent 使用兼容 Chat Completions 的远端模型；命令只进入任务容器，API Key 留在控制端。
+- Pi 使用兼容 Chat Completions 的原生工具调用和流式远端模型；命令只进入任务容器，API Key 留在控制端。
 - 每任务独立修复容器和验证容器；固定镜像、非 root、禁网、只读根目录、资源限制，无宿主目录和 Docker socket 挂载。
 - 有界命令输出、命令和任务超时、步数/累计 token 检查；运行中取消会撤销模型请求并销毁容器。
 - 只允许导出 `source.py`，拒绝测试修改、额外文件、符号链接和超大文件；生成可由 `git apply` 应用的补丁。
@@ -19,16 +19,17 @@
 
 ## 快速启动
 
-要求 Linux、Python 3.11+、Git、Docker Engine 和 `uv`；当前用户能够执行 `docker info`。所有命令在项目根目录运行。
+要求 Linux、Python 3.11+、Node.js 22.19+ / npm、Git、Docker Engine 和 `uv`；当前用户能够执行 `docker info`。所有命令在项目根目录运行。
 
 ```bash
 uv sync --locked --extra dev
+npm ci
 docker build -f Dockerfile.sandbox -t sandboxcoder-python:local .
 cp -n .env.example .env
 chmod 600 .env
 ```
 
-编辑 `.env` 中的 `SANDBOXCODER_API_KEY`、`SANDBOXCODER_BASE_URL`、`SANDBOXCODER_MODEL`。模型须支持 JSON object 响应格式。当前机器已按授权从 Research-Copilot 复制了所需配置，**不要覆盖已有 `.env`**。
+编辑 `.env` 中的 `SANDBOXCODER_API_KEY`、`SANDBOXCODER_BASE_URL`、`SANDBOXCODER_MODEL`。模型须支持原生 function calling、SSE 以及完整有效的 usage。当前机器已按授权从 Research-Copilot 复制了所需配置，**不要覆盖已有 `.env`**。
 
 ```bash
 uv run --locked sandboxcoder doctor
@@ -57,7 +58,7 @@ flowchart LR
     UI[浏览器] --> API[FastAPI]
     API --> DB[(SQLite WAL\n任务与事件)]
     DB --> W[独立单 Worker]
-    W --> A[mini-SWE-agent\n控制端模型适配]
+    W --> A[Pi Coding Agent SDK\nNode 进程与 Python 工具代理]
     A --> LLM[远端模型 API]
     A --> R[修复 Docker\nsource + public tests]
     R --> P[受限 source.py 补丁]
@@ -137,17 +138,17 @@ npm run test:browser
 npm run test:browser -- --run-case
 ```
 
-报告生成在 `.data/acceptance/`。可公开的本次实测结果见 [验收报告](docs/acceptance.md) 和 [JSON 证据](docs/evidence/live.json)。本次最终 10 个模型任务全部成功，包含 32 次 HTTP 200 模型响应、44 项行为检查；这是小型固定样例的流程验收，不能当作真实仓库修复率或 SWE-bench 分数。
+报告生成在 `.data/acceptance/`。当前 Pi 验收见 [迁移报告](pi-migration.md)；以下旧成绩来自迁移前的历史版本。可公开的本次实测结果见 [验收报告](docs/acceptance.md) 和 [JSON 证据](docs/evidence/live.json)。本次最终 10 个模型任务全部成功，包含 32 次 HTTP 200 模型响应、44 项行为检查；这是小型固定样例的流程验收，不能当作真实仓库修复率或 SWE-bench 分数。
 
-GitHub Actions 配置提供无密钥的 lint、Docker 测试和样例验证；仓库尚未上传，本地验证结果不代表远端 CI 已执行。
+GitHub Actions 配置提供无密钥的 lint、Docker 测试和样例验证；本地验证结果不代表远端 CI 已执行。
 
 ## 代码导航
 
 - `store.py` / `api.py`：事务、状态机、幂等、取消、事件和下载边界。
 - `worker.py`：领取、基线快照、执行、验证、终态、清理与恢复。
 - `runtime.py`：Docker 隔离策略、流式有界输出、文件与补丁策略。
-- `agent.py`：mini-SWE-agent 的 Model / Environment 协议适配与真实 HTTP 调用。
+- `agent.py` / `pi_bridge.py` / `pi/runner.mjs`：Pi SDK 会话、原生函数调用、有界进程通信与取消/预算控制。
 - `verifier.py` / `checks.py`：新容器重放补丁与控制端行为核对。
 - `catalog.py`：10 个固定小型任务；[面试讲解](docs/interview.md) 解释设计取舍与可演示故障。
 
-依赖版本保存在 `uv.lock`；前端没有框架依赖，Playwright 仅用于浏览器验收。`.env`、运行数据库、原始轨迹、浏览器截图及虚拟环境均被 Git 忽略。mini-SWE-agent 使用 MIT 许可，署名见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。
+依赖版本保存在 `uv.lock` 和 `package-lock.json`；前端没有框架依赖，Playwright 仅用于浏览器验收。`.env`、运行数据库、原始轨迹、浏览器截图及虚拟环境均被 Git 忽略。Pi 使用 MIT 许可，署名见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。

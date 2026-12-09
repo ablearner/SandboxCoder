@@ -1,0 +1,17 @@
+{
+  "date": "2026-11-23",
+  "validation_directory": "/home/myc/SandboxCoder",
+  "pytest": {
+    "command": "RUN_DOCKER_TESTS=1 PYTHONPATH=src .venv/bin/python -m pytest -q",
+    "passed": 102,
+    "subtests_passed": 10,
+    "warnings": 1
+  },
+  "ruff_check": "passed",
+  "ruff_format": "41 files already formatted",
+  "node_syntax": [
+    "runner.mjs",
+    "native_tools.mjs"
+  ],
+  "live_acceptance_containers_remaining": 0
+}

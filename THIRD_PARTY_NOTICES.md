@@ -1,17 +1,20 @@
 # Third-party notices
 
-SandboxCoder uses mini-SWE-agent 2.4.6 as a dependency and its DefaultAgent loop.
-Upstream: https://github.com/SWE-agent/mini-swe-agent
+SandboxCoder embeds `@earendil-works/pi-coding-agent` 1.5.2 and its Pi dependencies.
+Upstream: https://github.com/earendil-works/pi (formerly badlogic/pi-mono).
+Pi packages declare the MIT license and Mario Zechner as author. The original
+mini-SWE-agent dependency has been removed; historical evidence describes earlier versions.
 
-The platform, runtime adapters, API, task store and verification layer are separate
-project code. Installed dependencies retain their own licenses; see package metadata
-and uv.lock for the full dependency set.
+The API, task store, Docker adapters, verification and transactional publication
+are SandboxCoder code. `package-lock.json` and `uv.lock` list dependencies;
+installed dependencies retain their respective licenses. Node.js also includes
+third-party components; consult its bundled LICENSE for full notices.
 
-## mini-SWE-agent
+## Pi — MIT
 
 MIT License
 
-Copyright (c) 2025 Kilian A. Lieret and Carlos E. Jimenez
+Copyright (c) 2025 Mario Zechner
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal

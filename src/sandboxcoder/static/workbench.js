@@ -236,6 +236,7 @@
     const payload = event.payload || {};
     if (event.kind === 'status') return STATUS[payload.status] || payload.status || '状态更新';
     if (event.kind === 'assistant.progress') return payload.text || '代理正在处理';
+    if (event.kind === 'assistant.delta') return payload.text || '正在生成回复';
     if (event.kind === 'tool.started') return `运行 ${payload.tool || '工具'}`;
     if (event.kind === 'tool.finished') return `${payload.tool || '工具'} 完成`;
     if (event.kind === 'tool.output') return `${payload.tool || '工具'} 输出`;

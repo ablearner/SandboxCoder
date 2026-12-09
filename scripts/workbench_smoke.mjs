@@ -40,6 +40,7 @@ try {
     await page.locator('#revision-list').getByText('修订 3').waitFor();
     page.once('dialog', dialog => dialog.accept());
     await page.locator('#revision-list .revision-item').filter({ hasText: '修订 1' }).getByRole('button', { name: '恢复' }).click();
+    await page.waitForFunction(() => document.querySelector('#file-editor').value === '');
     await page.locator('.workspace-tabs [data-tab="files"]').click();
     assert.equal(await page.locator('#file-editor').inputValue(), '');
     await page.locator('#new-session').click();
@@ -122,6 +123,9 @@ try {
     page.once('dialog', dialog => dialog.accept());
     await page.locator('#project-list .nav-item').filter({ hasText: otherName }).click();
     await page.locator('#current-project-name').filter({ hasText: otherName }).waitFor();
+    // Project chrome renders before its session request finishes. Wait for the
+    // selected session, not the temporary "开始工作" loading placeholder.
+    await page.locator('#current-session-name').filter({ hasText: '新对话' }).waitFor();
     const visibleSession = await page.locator('#current-session-name').textContent();
     releaseSave();
     await page.waitForTimeout(100);

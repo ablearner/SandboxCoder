@@ -1,0 +1,37 @@
+{
+  "passed": true,
+  "kind": "Playwright Chromium with real DeepSeek Plan turn",
+  "task": {
+    "id": "ef6d1356-b02f-40c2-9bd8-07a59aade59c",
+    "status": "succeeded",
+    "error": null,
+    "cleanup_status": "clean",
+    "mode": "plan",
+    "base_revision": 4,
+    "engine": "pi-coding-agent",
+    "engine_version": "1.5.2",
+    "api_calls": 3,
+    "total_tokens": 3011,
+    "provider_statuses": [
+      200,
+      200,
+      200
+    ],
+    "verification_status": "not_run",
+    "changes": []
+  },
+  "checks": [
+    "project/file mutation",
+    "reload persistence",
+    "revision restore",
+    "session resume",
+    "ZIP export/import excludes .env",
+    "native tool trace",
+    "desktop/mobile no overflow",
+    "unsaved draft preservation",
+    "late save response cannot overwrite another project",
+    "historical task inspection preserves active task controls"
+  ],
+  "page_errors": [],
+  "environment": "Chromium libnspr4/libnss3 unpacked under /tmp/sandboxcoder-browser-libs"
+}

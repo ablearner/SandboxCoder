@@ -97,7 +97,7 @@ def main():
         plan_events = request("GET", f"/api/tasks/{third['id']}/events")
         assert any(
             e["kind"] == "tool.finished"
-            and e["payload"].get("tool") == "read_file"
+            and e["payload"].get("tool") == "read"
             and e["payload"].get("output")
             for e in plan_events
         ), "Plan must actually read project code"
@@ -114,8 +114,8 @@ def main():
             events = request("GET", f"/api/tasks/{task['id']}/events")
             if any(
                 e["kind"] == "tool.finished"
-                and e["payload"].get("tool") == "write_file"
-                and e["payload"].get("returncode") == 0
+                and e["payload"].get("tool") == "write"
+                and not e["payload"].get("error")
                 for e in events
             ):
                 break
